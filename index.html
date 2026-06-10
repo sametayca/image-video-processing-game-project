@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mimik Kontrol - Temassız Engelsiz Arayüz</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Custom Cursor for Face Tracking (Nose Pointer) -->
+  <div id="face-cursor" class="face-cursor"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="pulse-dot active"></span>
+        <h1>MİMİK<span>KONTROL</span></h1>
+        <span class="badge">Erişilebilirlik Terminali v1.0</span>
+      </div>
+      <div class="system-status">
+        <span id="status-model" class="status-item warning">Model: Yükleniyor...</span>
+        <span id="status-fps" class="status-item info">FPS: 0</span>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <div class="app-main-grid">
+      
+      <!-- Left Sidebar: Vision Feed & Calibration Gauges -->
+      <aside class="sidebar-panel">
+        <div class="card feed-card">
+          <div class="card-header">
+            <h3>Kamera & Yüz İzleme</h3>
+          </div>
+          <div class="camera-wrapper">
+            <video id="webcam" autoplay playsinline></video>
+            <canvas id="canvas-overlay"></canvas>
+            <div id="loading-overlay" class="loading-overlay">
+              <div class="spinner"></div>
+              <p>Model ve Kamera Başlatılıyor...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card gauges-card">
+          <div class="card-header">
+            <h3>Canlı Veri Göstergeleri</h3>
+          </div>
+          <div class="gauges-container">
+            <!-- Left Eye Gauge -->
+            <div class="gauge-group">
+              <div class="gauge-label">
+                <span>Sol Göz Kapalılık (EAR)</span>
+                <span id="val-ear-left" class="gauge-val">0.00</span>
+              </div>
+              <div class="gauge-bar-bg">
+                <div id="bar-ear-left" class="gauge-bar" style="width: 0%"></div>
+                <div id="threshold-line-left" class="threshold-line" style="left: 25%"></div>
+              </div>
+            </div>
+            
+            <!-- Right Eye Gauge -->
+            <div class="gauge-group">
+              <div class="gauge-label">
+                <span>Sağ Göz Kapalılık (EAR)</span>
+                <span id="val-ear-right" class="gauge-val">0.00</span>
+              </div>
+              <div class="gauge-bar-bg">
+                <div id="bar-ear-right" class="gauge-bar" style="width: 0%"></div>
+                <div id="threshold-line-right" class="threshold-line" style="left: 25%"></div>
+              </div>
+            </div>
+
+            <!-- Mouth Open Gauge -->
+            <div class="gauge-group">
+              <div class="gauge-label">
+                <span>Ağız Açıklığı (MAR)</span>
+                <span id="val-mar" class="gauge-val">0.00</span>
+              </div>
+              <div class="gauge-bar-bg">
+                <div id="bar-mar" class="gauge-bar" style="width: 0%"></div>
+                <div id="threshold-line-mar" class="threshold-line" style="left: 30%"></div>
+              </div>
+            </div>
+
+            <!-- Eyebrow Raise Gauge -->
+            <div class="gauge-group">
+              <div class="gauge-label">
+                <span>Kaş Kaldırma Yüksekliği</span>
+                <span id="val-eyebrow" class="gauge-val">0.00</span>
+              </div>
+              <div class="gauge-bar-bg">
+                <div id="bar-eyebrow" class="gauge-bar" style="width: 0%"></div>
+                <div id="threshold-line-eyebrow" class="threshold-line" style="left: 35%"></div>
+              </div>
+            </div>
+
+            <!-- Head Angles -->
+            <div class="head-pose-grid">
+              <div class="pose-box">
+                <span class="pose-title">Yatay Açı (Yaw)</span>
+                <span id="val-yaw" class="pose-val">0.0°</span>
+              </div>
+              <div class="pose-box">
+                <span class="pose-title">Dikey Açı (Pitch)</span>
+                <span id="val-pitch" class="pose-val">0.0°</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Panel: Modules (Tabs) -->
+      <main class="main-panel">
+        <!-- Tabs Navigation -->
+        <nav class="tabs-nav">
+          <button class="tab-btn active" data-tab="calibration">🔧 Kalibrasyon & Test</button>
+          <button class="tab-btn" data-tab="browser">⌨️ Sanal Klavye / Tarayıcı</button>
+          <button class="tab-btn" data-tab="game">🚀 Uzay Savaşçısı (Oyun)</button>
+        </nav>
+
+        <!-- Tab Content: Calibration -->
+        <section id="tab-calibration" class="tab-content active">
+          <div class="card content-card">
+            <h2>Jest Kalibrasyonu ve Hassasiyet Ayarı</h2>
+            <p class="description-text">
+              Fiziksel mimiklerinizi sisteme tanıtın. Eşik değerlerini kendinize göre ayarlayarak hatasız bir temassız kontrol deneyimi sağlayabilirsiniz. Ayarlarınız tarayıcı yerel hafızasına otomatik kaydedilir.
+            </p>
+
+            <div class="calibration-settings-grid">
+              <!-- EAR Left Eye Slider -->
+              <div class="slider-group">
+                <label for="slider-ear-left-threshold">
+                  <span>Sol Göz Kırpma Eşiği:</span>
+                  <span id="slider-ear-left-val" class="slider-display">0.25</span>
+                </label>
+                <input type="range" id="slider-ear-left-threshold" min="0.10" max="0.50" step="0.01" value="0.25">
+                <span class="slider-desc">Bu değerin altına düşen EAR sol göz kırpma tetikler. (Varsayılan: 0.25)</span>
+              </div>
+
+              <!-- EAR Right Eye Slider -->
+              <div class="slider-group">
+                <label for="slider-ear-right-threshold">
+                  <span>Sağ Göz Kırpma Eşiği:</span>
+                  <span id="slider-ear-right-val" class="slider-display">0.25</span>
+                </label>
+                <input type="range" id="slider-ear-right-threshold" min="0.10" max="0.50" step="0.01" value="0.25">
+                <span class="slider-desc">Bu değerin altına düşen EAR sağ göz kırpma tetikler. (Varsayılan: 0.25)</span>
+              </div>
+
+              <!-- MAR Mouth Slider -->
+              <div class="slider-group">
+                <label for="slider-mar-threshold">
+                  <span>Ağız Açma Eşiği (MAR):</span>
+                  <span id="slider-mar-val" class="slider-display">0.30</span>
+                </label>
+                <input type="range" id="slider-mar-threshold" min="0.15" max="0.60" step="0.01" value="0.30">
+                <span class="slider-desc">Ağız bu değerden fazla açıldığında tıklama veya ateş tetikler. (Varsayılan: 0.30)</span>
+              </div>
+
+              <!-- Eyebrow Slider -->
+              <div class="slider-group">
+                <label for="slider-eyebrow-threshold">
+                  <span>Kaş Kaldırma Eşiği:</span>
+                  <span id="slider-eyebrow-val" class="slider-display">0.35</span>
+                </label>
+                <input type="range" id="slider-eyebrow-threshold" min="0.15" max="0.60" step="0.01" value="0.35">
+                <span class="slider-desc">Kaşlar bu değerin üzerine çıktığında tetiklenir. (Varsayılan: 0.35)</span>
+              </div>
+
+              <!-- Pointer Sensitivity -->
+              <div class="slider-group">
+                <label for="slider-sensitivity">
+                  <span>İmleç Hassasiyeti (Sensitivity):</span>
+                  <span id="slider-sensitivity-val" class="slider-display">1.5</span>
+                </label>
+                <input type="range" id="slider-sensitivity" min="0.5" max="3.0" step="0.1" value="1.5">
+                <span class="slider-desc">Kafa hareketiyle imlecin ekrandaki hızını belirler. (Varsayılan: 1.5)</span>
+              </div>
+
+              <!-- Pointer Smoothing -->
+              <div class="slider-group">
+                <label for="slider-smoothing">
+                  <span>Düzgünleştirme Filtresi (Smoothing):</span>
+                  <span id="slider-smoothing-val" class="slider-display">0.15</span>
+                </label>
+                <input type="range" id="slider-smoothing" min="0.05" max="0.50" step="0.01" value="0.15">
+                <span class="slider-desc">Düşük değerler daha pürüzsüz ama biraz gecikmeli hareket sağlar. (Varsayılan: 0.15)</span>
+              </div>
+            </div>
+
+            <!-- Calibration Test Zone -->
+            <div class="test-zone">
+              <h3>Hızlı Jest Test Alanı</h3>
+              <p>Jestlerinizi test etmek için aşağıdaki butonun üstüne imleci getirin ve gözünüzü kırpın veya ağzınızı açın.</p>
+              <div class="test-buttons">
+                <button id="test-btn-click" class="action-btn">Sol Göz Kırp (Tıkla)</button>
+                <button id="test-btn-alt" class="action-btn secondary">Ağız Aç (Alternatif Tıkla)</button>
+                <button id="test-btn-reset" class="action-btn danger">Ayarları Sıfırla</button>
+              </div>
+              <div id="test-log" class="test-log">Tetiklenen jestler burada görüntülenecektir...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab Content: Virtual Browser -->
+        <section id="tab-browser" class="tab-content">
+          <div class="card content-card browser-layout">
+            <div class="browser-header">
+              <h2>Sanal Klavye & Metin Terminali</h2>
+              <p>Yüzünüzü hareket ettirerek kırmızı imleci harflerin üzerine getirin. Seçmek için **Sol Gözünüzü Kırpın** veya **Ağzınızı Açın**.</p>
+            </div>
+
+            <!-- Speech & Text Display -->
+            <div class="text-editor-container">
+              <textarea id="browser-text-area" placeholder="Yazmak için harflerin üstünde bekleyin veya kırpın..." readonly></textarea>
+              <div class="editor-controls">
+                <button id="btn-speak" class="editor-btn speak-btn">🔊 Seslendir (TTS)</button>
+                <button id="btn-clear" class="editor-btn clear-btn">🗑️ Temizle</button>
+                <button id="btn-backspace" class="editor-btn back-btn">⌫ Geri Sil</button>
+              </div>
+            </div>
+
+            <!-- Keyboard Area -->
+            <div id="virtual-keyboard" class="virtual-keyboard">
+              <!-- Keyboard rows will be generated dynamically in JS -->
+            </div>
+
+            <!-- Web Simulation Links -->
+            <div class="quick-phrases">
+              <h4>Hızlı Hazır Cümleler:</h4>
+              <div class="phrase-tags">
+                <button class="phrase-btn">Merhaba</button>
+                <button class="phrase-btn">Yardım edin</button>
+                <button class="phrase-btn">Su istiyorum</button>
+                <button class="phrase-btn">Teşekkür ederim</button>
+                <button class="phrase-btn">Nasılsın?</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab Content: Game -->
+        <section id="tab-game" class="tab-content">
+          <div class="card content-card game-layout">
+            <div class="game-instructions">
+              <h2>Uzay Savaşçısı: Mimik İstilası</h2>
+              <div class="controls-legend">
+                <div class="legend-item"><kbd>Kafa Eğme (Sağ/Sol)</kbd> <span>Sağa/Sola Hareket</span></div>
+                <div class="legend-item"><kbd>Ağız Açma (MAR)</kbd> <span>Lazer Ateşi 🚀</span></div>
+                <div class="legend-item"><kbd>Sağ Göz Kırpma</kbd> <span>Kalkan Aktif Etme 🛡️</span></div>
+                <div class="legend-item"><kbd>Kaş Kaldırma</kbd> <span>Oyunu Duraklat / Başlat ⏸️</span></div>
+              </div>
+            </div>
+
+            <div class="game-container">
+              <div class="game-ui">
+                <div class="ui-panel"><span class="ui-lbl">Skor:</span> <span id="game-score" class="ui-val">0</span></div>
+                <div class="ui-panel"><span class="ui-lbl">Can:</span> <span id="game-lives" class="ui-val">❤️❤️❤️</span></div>
+                <div class="ui-panel"><span class="ui-lbl">Kalkan:</span> <span id="game-shield" class="ui-val">Yüzde 100</span></div>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas id="game-canvas" width="650" height="400"></canvas>
+                <div id="game-start-screen" class="game-overlay-screen">
+                  <h2>MİMİK İSTİLASI</h2>
+                  <p>Dünyayı kurtarmak için yüz mimiklerinizi kullanın!</p>
+                  <button id="game-start-btn" class="action-btn">Oyunu Başlat</button>
+                </div>
+                <div id="game-over-screen" class="game-overlay-screen hidden">
+                  <h2 class="lost-title">OYUN BİTTİ</h2>
+                  <p>Son Skorunuz: <span id="game-final-score">0</span></p>
+                  <button id="game-restart-btn" class="action-btn">Yeniden Başlat</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
